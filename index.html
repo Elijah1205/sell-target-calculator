@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f5f3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="売却目標">
+<title>売却目標</title>
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<style>
+:root{color-scheme:light dark;--bg:#f1f5f3;--card:#fff;--ink:#172820;--muted:#60736a;--line:#dbe6df;--accent:#006b4e;--pale:#e4f4eb;--error:#a82035;--shadow:0 8px 28px rgba(30,61,47,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#111c17;--card:#1a2922;--ink:#eef8f1;--muted:#adbbb2;--line:#34463c;--accent:#65e0b5;--pale:#233e31;--error:#ff9da9;--shadow:none}}
+*{box-sizing:border-box}
+html{min-height:100%;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;line-height:1.5}
+main{max-width:480px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom))}
+header{margin-bottom:22px}h1{font-size:24px;letter-spacing:-.035em;line-height:1.3;margin:0 0 6px;font-weight:780}header p{color:var(--muted);font-size:13px;margin:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow)}
+.field+.field{margin-top:19px}label{font-size:13px;font-weight:700;display:block;margin:0 0 7px}
+.inputwrap{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:0 13px;min-height:57px;transition:border-color .15s}
+.inputwrap:focus-within{border-color:var(--accent)}
+input{background:none;color:var(--ink);border:0;outline:none;font-family:inherit;font-size:23px;font-weight:650;min-width:0;width:100%;padding:10px 0;font-variant-numeric:tabular-nums}
+input::placeholder{color:var(--muted);opacity:.55;font-weight:400}
+input[aria-invalid="true"]{color:var(--error)}
+.unit{font-size:14px;font-weight:650;color:var(--muted);white-space:nowrap;margin-left:10px}
+.actions{display:flex;justify-content:flex-end;margin-top:14px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;font-size:14px;font-weight:700;min-height:44px}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.clear{background:transparent;color:var(--muted);padding:0 4px}
+.result{margin-top:14px;border-radius:22px;background:var(--pale);border:1px solid var(--line);padding:22px 20px}
+.result-label{color:var(--accent);font-size:13px;font-weight:750;margin-bottom:6px}
+.amount{display:flex;align-items:baseline;gap:5px;overflow-wrap:anywhere;min-height:65px}
+#target{font-size:clamp(29px,9.5vw,48px);font-weight:800;line-height:1.2;letter-spacing:-.055em;font-variant-numeric:tabular-nums;color:var(--accent)}
+.amount .yen{color:var(--accent);font-size:18px;font-weight:700}
+#message{margin:3px 0 0;color:var(--muted);font-size:12px;min-height:18px}
+.details{margin-top:17px;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:9px}
+.detail{display:flex;justify-content:space-between;gap:14px;align-items:baseline;font-size:12px;color:var(--muted)}
+.detail strong{font-size:14px;font-variant-numeric:tabular-nums;color:var(--ink);text-align:right;overflow-wrap:anywhere}
+.copy{width:100%;margin-top:17px;background:var(--accent);color:var(--card);padding:10px}
+.copy:disabled{opacity:.42;cursor:default}
+.foot{margin:16px 3px 0;color:var(--muted);font-size:11px;line-height:1.65}
+#status{min-height:18px;text-align:center;color:var(--accent);font-size:11px;margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>売却目標計算機</h1><p>年間配当利回り相当の値上がりに必要な売却単価</p></header>
+<section class="panel" aria-label="購入時の条件">
+<div class="field"><label for="price">購入単価（1株）</label><div class="inputwrap"><input id="price" inputmode="decimal" type="text" placeholder="440" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="24" aria-describedby="message"><span class="unit">円</span></div></div>
+<div class="field"><label for="yield">購入時の年間配当利回り</label><div class="inputwrap"><input id="yield" inputmode="decimal" type="text" placeholder="5.05" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="24" aria-describedby="message"><span class="unit">%</span></div></div>
+<div class="actions"><button type="button" class="clear" id="clear">入力をクリア</button></div>
+</section>
+<section class="result" aria-label="計算結果" aria-live="polite">
+<div class="result-label">目標売却単価（1円単位・切り上げ）</div>
+<div class="amount"><span id="target">—</span><span class="yen">円</span></div>
+<div id="message">購入単価と配当利回りを入力してください。</div>
+<div class="details">
+<div class="detail"><span>切り上げ前の単価</span><strong id="raw">—</strong></div>
+<div class="detail"><span>目標値上がり益／株</span><strong id="gain">—</strong></div>
+</div>
+<button class="copy" type="button" id="copy" disabled>目標売却単価をコピー</button>
+<div id="status" role="status"></div>
+</section>
+<p class="foot">計算式：購入単価 ×（1 ＋ 配当利回り ÷ 100）<br>手数料0円を前提とした税引前の計算です。1年間の配当相当額を値上がり益の目安とするもので，約定や利益を保証するものではありません。入力値は保存・外部送信しません。</p>
+</main>
+<script>
+"use strict";
+// Use integer arithmetic for exact decimal ceiling, including exact whole-yen results.
+function parseDecimal(input){
+  const s=String(input).normalize("NFKC").trim().replace(/[,\s]/g,"").replace(/[円%]$/,"");
+  if(!/^(?:\d{1,9}(?:\.\d{0,6})?|\.\d{1,6})$/.test(s)) return null;
+  const [a,b=""]=s.split(".");
+  return {n:BigInt((a||"0")+b),d:10n**BigInt(b.length)};
+}
+function exactText(n,d){
+  const whole=n/d;
+  let remainder=n%d,frac="";
+  while(remainder!==0n){
+    remainder*=10n;
+    frac+=String(remainder/d);
+    remainder%=d;
+  }
+  return whole.toLocaleString("ja-JP")+(frac?"."+frac:"");
+}
+function calculate(price,yieldPct){
+  const p=parseDecimal(price),y=parseDecimal(yieldPct);
+  if(!p||!y||p.n<=0n) return null;
+  const numerator=p.n*(100n*y.d+y.n);
+  const denominator=p.d*100n*y.d;
+  const target=(numerator+denominator-1n)/denominator;
+  return {target,raw:exactText(numerator,denominator),gain:exactText(target*p.d-p.n,p.d)};
+}
+const el=id=>document.getElementById(id);
+const price=el("price"),yieldPct=el("yield"),copy=el("copy"),status=el("status");
+let active=null;
+function render(){
+  status.textContent="";
+  const p=parseDecimal(price.value),y=parseDecimal(yieldPct.value);
+  const pBad=!!price.value.trim()&&(!p||p.n<=0n);
+  const yBad=!!yieldPct.value.trim()&&!y;
+  price.setAttribute("aria-invalid",String(pBad));
+  yieldPct.setAttribute("aria-invalid",String(yBad));
+  active=calculate(price.value,yieldPct.value);
+  copy.disabled=!active;
+  if(!active){
+    el("target").textContent="—";el("raw").textContent="—";el("gain").textContent="—";
+    el("message").textContent=pBad||yBad?"有効な数値を入力してください（購入単価は0より大きく）。":"購入単価と配当利回りを入力してください。";
+    return;
+  }
+  el("target").textContent=active.target.toLocaleString("ja-JP");
+  el("raw").textContent=active.raw+" 円";
+  el("gain").textContent=active.gain+" 円";
+  el("message").textContent="配当利回り相当の値上がり益を下回らない整数円です。";
+}
+price.addEventListener("input",render);
+yieldPct.addEventListener("input",render);
+el("clear").addEventListener("click",()=>{price.value="";yieldPct.value="";render();price.focus();});
+copy.addEventListener("click",async()=>{
+  if(!active) return;
+  const value=String(active.target);
+  try{
+    if(!navigator.clipboard||!navigator.clipboard.writeText)throw Error("clipboard unavailable");
+    await navigator.clipboard.writeText(value);
+    status.textContent="コピーしました";
+  }catch{
+    const input=document.createElement("textarea");
+    input.value=value;input.style.position="fixed";input.style.left="-9999px";
+    document.body.appendChild(input);input.select();
+    let ok=false;
+    try{ok=document.execCommand("copy");}catch{}
+    input.remove();
+    status.textContent=ok?"コピーしました":"コピーできませんでした。目標額： "+value+" 円";
+  }
+});
+render();
+</script>
+</body>
+</html>
